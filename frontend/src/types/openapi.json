@@ -1,0 +1,1299 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Offline Data Analysis Chatbot",
+    "description": "Local, offline, single-user data-analysis chatbot.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Healthz",
+        "description": "Liveness plus model status \u2014 the UI stays usable when the model is down.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "List Datasets",
+        "operationId": "list_datasets_api_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Register Upload",
+        "description": "Register an uploaded file (saved into the dataset dir, then profiled).",
+        "operationId": "register_upload_api_datasets_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_register_upload_api_datasets_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/by-path": {
+      "post": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Register By Path",
+        "description": "Register a file already present on the server (sample dataset, tests).",
+        "operationId": "register_by_path_api_datasets_by_path_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterByPathRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/{dataset_id}/profile": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Get Profile",
+        "operationId": "get_profile_api_datasets__dataset_id__profile_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetProfile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conversations": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Create Conversation",
+        "operationId": "create_conversation_api_conversations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationInfo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conversations/{conversation_id}": {
+      "get": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Get Transcript",
+        "operationId": "get_transcript_api_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conversations/{conversation_id}/messages": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Post Message",
+        "description": "Process one message and stream the turn: stages -> reply -> charts -> trace.",
+        "operationId": "post_message_api_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/turns/{turn_id}/provenance": {
+      "get": {
+        "tags": [
+          "turns"
+        ],
+        "summary": "Get Provenance",
+        "description": "Return the operation + columns behind the numbers in a turn.",
+        "operationId": "get_provenance_api_turns__turn_id__provenance_get",
+        "parameters": [
+          {
+            "name": "turn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Turn Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvenanceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnnotationSpec": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "annotation_type": {
+            "type": "string",
+            "title": "Annotation Type",
+            "default": "marker"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "axis": {
+            "type": "string",
+            "title": "Axis",
+            "default": "y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "AnnotationSpec",
+        "description": "An annotation on a chart (e.g., outlier marker, threshold line)."
+      },
+      "AxisSpec": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "default": ""
+          },
+          "column": {
+            "type": "string",
+            "title": "Column",
+            "default": ""
+          },
+          "dtype": {
+            "type": "string",
+            "title": "Dtype",
+            "default": "string"
+          }
+        },
+        "type": "object",
+        "title": "AxisSpec",
+        "description": "Specification for a chart axis."
+      },
+      "Body_register_upload_api_datasets_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_register_upload_api_datasets_post"
+      },
+      "ChartOverride": {
+        "properties": {
+          "requested": {
+            "type": "string",
+            "title": "Requested"
+          },
+          "selected": {
+            "type": "string",
+            "title": "Selected"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "shape_evidence": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Shape Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requested",
+          "selected",
+          "rule"
+        ],
+        "title": "ChartOverride",
+        "description": "Metadata recorded when the rule table overrides a user/LLM chart preference."
+      },
+      "ChartSpec": {
+        "properties": {
+          "chart_type": {
+            "$ref": "#/components/schemas/ChartType"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "x_axis": {
+            "$ref": "#/components/schemas/AxisSpec"
+          },
+          "y_axis": {
+            "$ref": "#/components/schemas/AxisSpec"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesSpec"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "data_rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Data Rows",
+            "description": "Pre-computed data rows for the chart"
+          },
+          "annotations": {
+            "items": {
+              "$ref": "#/components/schemas/AnnotationSpec"
+            },
+            "type": "array",
+            "title": "Annotations"
+          },
+          "source_columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Columns"
+          },
+          "chart_id": {
+            "type": "string",
+            "title": "Chart Id",
+            "default": ""
+          },
+          "override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChartOverride"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chart_type"
+        ],
+        "title": "ChartSpec",
+        "description": "Renderer-agnostic chart specification with embedded computed values."
+      },
+      "ChartType": {
+        "type": "string",
+        "enum": [
+          "line",
+          "bar",
+          "donut",
+          "scatter",
+          "anomaly"
+        ],
+        "title": "ChartType",
+        "description": "Supported chart types."
+      },
+      "ColumnProfile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "dtype": {
+            "$ref": "#/components/schemas/DType"
+          },
+          "null_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Null Count"
+          },
+          "null_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Null Ratio"
+          },
+          "unique_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unique Count"
+          },
+          "cardinality_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cardinality Ratio"
+          },
+          "is_all_null": {
+            "type": "boolean",
+            "title": "Is All Null",
+            "default": false
+          },
+          "profile_error": {
+            "type": "boolean",
+            "title": "Profile Error",
+            "default": false
+          },
+          "sample_values": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sample Values"
+          },
+          "min_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Value"
+          },
+          "max_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Value"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "std": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Std"
+          },
+          "has_negatives": {
+            "type": "boolean",
+            "title": "Has Negatives",
+            "default": false
+          },
+          "outlier_count": {
+            "type": "integer",
+            "title": "Outlier Count",
+            "default": 0
+          },
+          "outlier_indices": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Outlier Indices"
+          },
+          "top_values": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Top Values"
+          },
+          "min_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Date"
+          },
+          "max_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Date"
+          },
+          "is_monotonic_date": {
+            "type": "boolean",
+            "title": "Is Monotonic Date",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "dtype",
+          "null_count",
+          "null_ratio",
+          "unique_count",
+          "cardinality_ratio"
+        ],
+        "title": "ColumnProfile",
+        "description": "Statistical profile of a single column."
+      },
+      "ConversationCreateRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Dataset Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_id"
+        ],
+        "title": "ConversationCreateRequest"
+      },
+      "ConversationInfo": {
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "title": "Conversation Id"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "dataset_name": {
+            "type": "string",
+            "title": "Dataset Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "dataset_id",
+          "dataset_name"
+        ],
+        "title": "ConversationInfo"
+      },
+      "DType": {
+        "type": "string",
+        "enum": [
+          "date",
+          "numeric",
+          "categorical",
+          "identifier",
+          "free_text",
+          "unknown"
+        ],
+        "title": "DType",
+        "description": "Logical data types for column profiling."
+      },
+      "DashboardSpec": {
+        "properties": {
+          "charts": {
+            "items": {
+              "$ref": "#/components/schemas/ChartSpec"
+            },
+            "type": "array",
+            "title": "Charts"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/KPISpec"
+            },
+            "type": "array",
+            "title": "Kpis"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "default": ""
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "DashboardSpec",
+        "description": "A collection of charts + KPI strip + summary slot."
+      },
+      "DatasetInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count"
+          },
+          "column_count": {
+            "type": "integer",
+            "title": "Column Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "row_count",
+          "column_count"
+        ],
+        "title": "DatasetInfo"
+      },
+      "DatasetListResponse": {
+        "properties": {
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetInfo"
+            },
+            "type": "array",
+            "title": "Datasets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "datasets"
+        ],
+        "title": "DatasetListResponse"
+      },
+      "DatasetProfile": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "row_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Row Count"
+          },
+          "column_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Column Count"
+          },
+          "columns": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ColumnProfile"
+            },
+            "type": "object",
+            "title": "Columns"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name",
+            "default": ""
+          },
+          "file_size_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "File Size Bytes",
+            "default": 0
+          },
+          "all_null_columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "All Null Columns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "row_count",
+          "column_count"
+        ],
+        "title": "DatasetProfile",
+        "description": "Full statistical profile of a loaded dataset."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "ollama": {
+            "type": "boolean",
+            "title": "Ollama"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "model_available": {
+            "type": "boolean",
+            "title": "Model Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "ollama",
+          "model",
+          "model_available"
+        ],
+        "title": "HealthResponse"
+      },
+      "KPISpec": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": ""
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "change_label": {
+            "type": "string",
+            "title": "Change Label",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "KPISpec",
+        "description": "A single KPI value for a dashboard strip."
+      },
+      "MessageRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "MessageRequest"
+      },
+      "NumberProvenance": {
+        "properties": {
+          "operation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation"
+          },
+          "source_columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Columns"
+          },
+          "aggregations_applied": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aggregations Applied"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count",
+            "default": 0
+          },
+          "plan_steps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Plan Steps"
+          },
+          "dropped_refs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Dropped Refs"
+          }
+        },
+        "type": "object",
+        "title": "NumberProvenance"
+      },
+      "ProvenanceResponse": {
+        "properties": {
+          "turn_id": {
+            "type": "string",
+            "title": "Turn Id"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/NumberProvenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn_id",
+          "provenance"
+        ],
+        "title": "ProvenanceResponse"
+      },
+      "RegisterByPathRequest": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Path",
+            "description": "Server-side path of the file to register"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "RegisterByPathRequest"
+      },
+      "SeriesSpec": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "values": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Values"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "column"
+        ],
+        "title": "SeriesSpec",
+        "description": "A data series within a chart, with embedded computed values."
+      },
+      "TranscriptResponse": {
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "title": "Conversation Id"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnView"
+            },
+            "type": "array",
+            "title": "Turns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "dataset_id",
+          "turns"
+        ],
+        "title": "TranscriptResponse"
+      },
+      "TurnView": {
+        "properties": {
+          "turn_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turn Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "intent_class": {
+            "type": "string",
+            "title": "Intent Class"
+          },
+          "plan_summary": {
+            "type": "string",
+            "title": "Plan Summary",
+            "default": ""
+          },
+          "resolved_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved Reference"
+          },
+          "dropped_refs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Dropped Refs"
+          },
+          "dashboard": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DashboardSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_provenance": {
+            "type": "boolean",
+            "title": "Has Provenance",
+            "default": false
+          },
+          "trace": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "message",
+          "intent_class"
+        ],
+        "title": "TurnView"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

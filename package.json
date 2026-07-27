@@ -1,0 +1,10 @@
+{
+  "name": "offline-data-analyst",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Run the backend (uvicorn) and frontend (vite) together.",
+  "scripts": {
+    "setup": "powershell -ExecutionPolicy Bypass -File setup.ps1",
+    "dev": "node scripts/dev.mjs"
+  }
+}

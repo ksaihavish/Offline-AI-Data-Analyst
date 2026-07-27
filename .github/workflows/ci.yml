@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Ruff lint
+        run: python -m ruff check backend/ tests/
+
+      - name: Mypy strict (interfaces + models)
+        run: python -m mypy backend/interfaces/ backend/models/
+
+      - name: Tests (no Ollama)
+        run: python -m pytest -q
+        env:
+          OLLAMA_HOST: "http://127.0.0.1:11434"
+          MODEL: "llama3.1:8b"
+          CACHE_DIR: "./.cache"
+          DATASET_DIR: "./datasets"

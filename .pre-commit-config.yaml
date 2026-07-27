@@ -1,0 +1,31 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff lint
+        entry: python -m ruff check --fix
+        language: system
+        types: [python]
+        pass_filenames: true
+
+      - id: ruff-format
+        name: ruff format
+        entry: python -m ruff format
+        language: system
+        types: [python]
+        pass_filenames: true
+
+      - id: mypy-strict
+        name: mypy (interfaces + models)
+        entry: python -m mypy backend/interfaces/ backend/models/
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: pytest-quick
+        name: pytest quick
+        entry: python -m pytest -q -x
+        language: system
+        types: [python]
+        pass_filenames: false
+        stages: [pre-push]
